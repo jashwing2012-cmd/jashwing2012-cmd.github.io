@@ -284,6 +284,79 @@ footer strong{color:#fff}
   .cad .fade{opacity:1;transition:none}
   .ck path,.aw .tr i,.pbar i{transition:none!important}
 }
+
+/* scroll graphics */
+.rail{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:16px;padding:8px 0;align-items:center}
+.rail .rl{position:absolute;left:50%;top:8px;bottom:8px;width:1px;margin-left:-.5px;background:var(--line)}
+.rail .rl i{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--accent);transform-origin:top;transform:scaleY(0)}
+.rail a{position:relative;z-index:1;display:block;width:7px;height:7px;border-radius:50%;border:1px solid #5e6470;background:var(--bg);transition:background .3s,border-color .3s,transform .3s}
+.rail a:hover{transform:scale(1.4)}
+.rail a.on{background:var(--accent);border-color:var(--accent)}
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.deco::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(60% 60% at 50% 50%,#000,transparent);mask-image:radial-gradient(60% 60% at 50% 50%,#000,transparent)}
+.gl{position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,122,26,.16),rgba(255,122,26,0));filter:blur(14px);transform:translate3d(-50%,-50%,0);will-change:transform}
+.dl{position:absolute;width:220px;height:132px;fill:none;stroke:rgba(255,255,255,.14);stroke-width:1;will-change:transform}
+section.pg>.inner{position:relative;z-index:1}
+.ol{position:absolute;pointer-events:none;z-index:0;opacity:.16;overflow:visible}
+.ol rect,.ol circle,.ol polygon{fill:none;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
+.olT{width:min(620px,64vw);right:-4vw;top:6vh}
+.olI{width:min(560px,58vw);right:2vw;top:12vh}
+.price,.cad{overflow:hidden}
+.ic{display:block;width:46px;height:46px;margin:0 0 16px;overflow:visible}
+.ic path{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
+.rv.in .ic path,.co.on .ic path{stroke-dashoffset:0}
+.ic.sm{width:30px;height:30px;margin:0 0 8px}
+.fig .ic{width:40px;height:40px;margin-bottom:14px}
+.dots{display:grid;grid-template-columns:repeat(10,8px);gap:5px;margin-top:20px}
+.dots div{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .25s}
+.dots .f{background:var(--accent)}
+.seg{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:0 0 10px;background:rgba(255,255,255,.05)}
+.seg i{display:block;height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.rv.in .seg i{width:var(--w)}
+.seg .s1{background:#ff7a1a}
+.seg .s2{background:#9097a3}
+.seg .s3{background:#5a606b}
+.pbar .pp{position:relative;overflow:hidden}
+.pbar .pp::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-100%)}
+.rv.in .pbar .pp::after{animation:flow 2.8s linear infinite}
+@keyframes flow{to{transform:translateX(230%)}}
+.detail.pop h4{animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pop{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}
+.tm.rv li{opacity:0;transform:translateX(-22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.tm.rv.in li{opacity:1;transform:none}
+.tm.rv.in li:nth-child(2){transition-delay:.08s}
+.tm.rv.in li:nth-child(3){transition-delay:.16s}
+.tm.rv.in li:nth-child(4){transition-delay:.24s}
+.tm.rv.in li:nth-child(5){transition-delay:.32s}
+.aud{background:linear-gradient(#0c0d10,#0a0b0d);clip-path:polygon(0 7vw,100% 0,100% 100%,0 100%)}
+.expl{clip-path:polygon(0 0,100% 4vw,100% 100%,0 100%)}
+.mxs{background:#0b0c0f;border-radius:0 0 50% 50%/0 0 40px 40px}
+[data-tilt]{transition:transform .35s ease-out;will-change:transform}
+.hstrip{position:relative;height:280vh}
+.hs-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.hs-track{display:flex;gap:6vw;padding:0 8vw;width:max-content;will-change:transform}
+.hp{width:min(74vw,600px);flex:none;display:grid;align-content:center;gap:16px;padding:44px 0;border-top:1px solid var(--line)}
+.hp h3{margin:0;font-size:clamp(2rem,4.4vw,3.8rem);letter-spacing:-.03em;line-height:1.02;font-weight:700}
+.hp p{margin:0;color:#aeb2bb;max-width:34ch}
+.hp .ic{width:56px;height:56px;margin:0 0 8px}
+@media (max-width:700px){
+  .rail{display:none}
+  .dots{grid-template-columns:repeat(10,6px);gap:4px}
+  .dots div{width:6px;height:6px}
+  .olT,.olI{opacity:.1}
+  .hp{width:80vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .ic path{transition:none!important;stroke-dashoffset:0!important}
+  .tm.rv li{opacity:1;transform:none;transition:none}
+  .hstrip{height:auto}
+  .hs-sticky{position:static;height:auto;overflow:visible;display:block}
+  .hs-track{transform:none!important;flex-direction:column;width:auto;padding:0}
+  .hp{width:auto}
+  .pbar .pp::after{display:none}
+  .seg i,.dots div,.rail a{transition:none}
+  .aud,.expl{clip-path:none}
+}
 </style>
 </head>
 <body>
@@ -300,6 +373,7 @@ footer strong{color:#fff}
   </ul>
 </nav>
 
+<nav class="rail" id="rail" aria-label="Sections"><span class="rl" aria-hidden="true"><i id="rlF"></i></span><a href="#top" aria-label="Top"></a><a href="#who" aria-label="Who it is for"></a><a href="#proto" aria-label="Prototype"></a><a href="#matrix" aria-label="Feature by feature"></a><a href="#exploded" aria-label="Exploded view"></a><a href="#cad" aria-label="Engineering drawings"></a><a href="#price" aria-label="Price and market"></a><a href="#team" aria-label="Team"></a></nav>
 <main>
 <div class="story" id="top">
   <div class="stage" id="stage">
@@ -313,9 +387,11 @@ footer strong{color:#fff}
     </div>
 
     <div class="co L big" id="coProblem" data-s=".16" data-e=".35">
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M11 14h26l-3 21a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z M37 19h2.5a4.5 4.5 0 0 1 0 9H36"/></svg>
       <span class="n">The problem</span>
       <h2><span id="pct">0</span><sup>%</sup></h2>
       <p>of respondents say managing food or drinks in the car is a problem. Spilling, not enough space, inconvenient to eat.</p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
     </div>
     <div class="co R" id="coRecess" data-s=".38" data-e=".55">
       <span class="line"></span>
@@ -324,16 +400,19 @@ footer strong{color:#fff}
     </div>
     <div class="co L" id="coCups" data-s=".565" data-e=".69">
       <span class="line"></span>
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M11 14h26l-3 21a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z M37 19h2.5a4.5 4.5 0 0 1 0 9H36"/></svg>
       <h2>Two cup holders.</h2>
       <p>One near each end, with raised rings.</p>
     </div>
     <div class="co R" id="coFlaps" data-s=".72" data-e=".87">
       <span class="line"></span>
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 38h22 M27 38L11 13 M11 13a17 17 0 0 1 16 15 M31 42h12"/></svg>
       <h2>End flaps on hinge tabs.</h2>
       <p>Two flaps swing up from the ends of the plate.</p>
     </div>
     <div class="co L" id="coFinal" data-s=".885" data-e="1.2">
       <span class="line"></span>
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M15 5h14l2.5 19H41v12H12V24h3z M12 42h24"/></svg>
       <h2>Compact. Attaches to the seat.</h2>
       <p>Adjustable height, a charging port, and a bottle holder. 3D printed in PLA.</p>
     </div>
@@ -348,6 +427,7 @@ footer strong{color:#fff}
     <div class="aud-g">
       <div class="rv">
         <p class="sub" style="color:var(--mute);margin:0 0 14px">Asked who the tray should be tailored to.</p>
+        <div class="seg" aria-hidden="true"><i class="s1" style="--w:76.3%"></i><i class="s2" style="--w:16.9%"></i><i class="s3" style="--w:6.8%"></i></div>
         <div class="aw top"><span>Teens</span><div class="tr" aria-hidden="true"><i style="--w:76.3%"></i></div><b data-count="76.3" data-dec="1" data-suf="%">76.3%</b></div>
         <div class="aw"><span>Adults</span><div class="tr" aria-hidden="true"><i style="--w:16.9%"></i></div><b data-count="16.9" data-dec="1" data-suf="%">16.9%</b></div>
         <div class="aw"><span>Children</span><div class="tr" aria-hidden="true"><i style="--w:6.8%"></i></div><b data-count="6.8" data-dec="1" data-suf="%">6.8%</b></div>
@@ -386,6 +466,16 @@ footer strong{color:#fff}
   </div>
 </section>
 
+<div class="hstrip" id="hstrip">
+  <div class="hs-sticky">
+    <div class="hs-track" id="hsTrack">
+      <div class="hp rv"><h3>One surface for everything.</h3><p>A long plate with a raised rim and a central circular recess.</p></div>
+      <div class="hp rv"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M11 14h26l-3 21a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z M37 19h2.5a4.5 4.5 0 0 1 0 9H36"/></svg><h3>Two cup holders.</h3><p>One near each end, with raised rings.</p></div>
+      <div class="hp rv"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 38h22 M27 38L11 13 M11 13a17 17 0 0 1 16 15 M31 42h12"/></svg><h3>End flaps on hinge tabs.</h3><p>Two flaps swing up from the ends of the plate.</p></div>
+      <div class="hp rv"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M15 5h14l2.5 19H41v12H12V24h3z M12 42h24"/></svg><h3>Compact. Attaches to the seat.</h3><p>Adjustable height, a charging port, and a bottle holder. 3D printed in PLA.</p></div>
+    </div>
+  </div>
+</div>
 <section class="pg mxs" id="matrix" aria-labelledby="mxTitle">
   <div class="inner">
     <span class="k rv">Features</span>
@@ -401,7 +491,7 @@ footer strong{color:#fff}
     <h2 class="h rv" id="exTitle">Five parts. One tray.</h2>
     <div class="exg">
       <div class="exs rv">
-        <svg id="exSvg" viewBox="0 0 600 430" role="img" aria-labelledby="exT exD">
+        <svg id="exSvg" data-tilt viewBox="0 0 600 430" role="img" aria-labelledby="exT exD">
           <title id="exT">Exploded isometric view of the car tray</title>
           <desc id="exD">A looping animation. The base tray, two end flaps and two hinge tabs separate along their axes, hold, then reassemble. Numbered labels appear as they separate.</desc>
           <g id="exLead"></g><g id="exParts"></g><g id="exLab"></g>
@@ -410,9 +500,9 @@ footer strong{color:#fff}
       </div>
       <ol class="parts rv" aria-label="Parts list">
         <li><div><b>Base tray</b><span>Plate with raised rim, central recess, cup holes, rail slots</span></div></li>
-        <li><div><b>End flap, left</b><span>Swings up from the left end</span></div></li>
+        <li><div><svg class="ic sm" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M5 38h22 M27 38L11 13 M11 13a17 17 0 0 1 16 15 M31 42h12"/></svg><b>End flap, left</b><span>Swings up from the left end</span></div></li>
         <li><div><b>End flap, right</b><span>Swings up from the right end</span></div></li>
-        <li><div><b>Hinge tab, left</b><span>Mates with a notch in the plate</span></div></li>
+        <li><div><svg class="ic sm" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M6 24h36 M12 17v14 M36 17v14 M18 24a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/></svg><b>Hinge tab, left</b><span>Mates with a notch in the plate</span></div></li>
         <li><div><b>Hinge tab, right</b><span>Mates with a notch in the plate</span></div></li>
       </ol>
     </div>
@@ -421,6 +511,7 @@ footer strong{color:#fff}
 </section>
 
 <section class="pg cad" id="cad" aria-labelledby="cadTitle">
+  <svg class="ol olI" id="olI" viewBox="180 140 400 260" aria-hidden="true"></svg>
   <div class="inner">
     <span class="k rv">Engineering drawings</span>
     <h2 class="h rv" id="cadTitle">Drawn to proportion.</h2>
@@ -507,7 +598,7 @@ footer strong{color:#fff}
         <figcaption>Side view</figcaption>
       </figure>
       <figure class="sheet">
-        <svg class="cad-svg" id="isoSvg" viewBox="186 136 388 258" role="img" aria-labelledby="iT iD">
+        <svg class="cad-svg" id="isoSvg" data-tilt viewBox="186 136 388 258" role="img" aria-labelledby="iT iD">
           <title id="iT">Isometric view</title><desc id="iD">Isometric projection of the nominal tray with the central recess, cup holes, rail slots and end flaps.</desc>
           <g id="isoG" class="fade"></g>
         </svg>
@@ -536,12 +627,13 @@ footer strong{color:#fff}
 </section>
 
 <section class="pg price" id="price" aria-labelledby="priceTitle">
+  <svg class="ol olT" viewBox="0 0 600 340" aria-hidden="true"><rect x="40" y="40" width="520" height="260" rx="28"/><rect x="58" y="58" width="484" height="224" rx="18"/><circle cx="300" cy="170" r="84"/><circle cx="150" cy="170" r="48"/><circle cx="450" cy="170" r="48"/></svg>
   <div class="inner">
     <span class="k rv">Price and market</span>
     <h2 class="h rv" id="priceTitle">It costs $5.50 to make. It sells for $29.95.</h2>
 
     <div class="figs rv">
-      <div class="fig acc"><b data-count="29.95" data-pre="$" data-dec="2">$29.95</b><span>selling price per tray</span></div>
+      <div class="fig acc"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 5v38 M32 14c-1.6-2.4-4.4-3.6-8-3.6-5 0-8 2.5-8 6.2s3.2 5 8 6.2 8 2.4 8 6.4-3 5.6-8 5.6c-3.8 0-6.8-1.3-8.6-3.8"/></svg><b data-count="29.95" data-pre="$" data-dec="2">$29.95</b><span>selling price per tray</span></div>
       <div class="fig"><b data-count="5.5" data-pre="$" data-dec="2">$5.50</b><span>of PLA filament per 3D printed tray</span></div>
       <div class="fig"><b data-count="24.45" data-pre="$" data-dec="2">$24.45</b><span>profit per tray sold</span></div>
       <div class="fig"><b data-count="400" data-pre="" data-suf="%+" data-dec="0">400%+</b><span>ROI, as stated in the team's presentation</span></div>
@@ -717,7 +809,7 @@ function drawStory(){
   pctEl.textContent = Math.round(94 * ease(clamp((p - .17) / .1, 0, 1)));
 }
 var ticking = false;
-function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; drawStory(); navCheck(); }); } }
+function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; drawStory(); navCheck(); extraFrame(); }); } }
 addEventListener('scroll', onScroll, {passive:true});
 addEventListener('resize', function(){ vw = innerWidth; vh = innerHeight; curP = -1; drawStory(); });
 
@@ -783,6 +875,7 @@ function select(i){
   if (!b.ours) h += '<p class="delta">$' + (b.p - 29.95).toFixed(2) + ' more than Car Tray V1</p>';
   h += '<ul>' + FEATS.map(function(f, k){ return '<li><span>' + f + '</span><em class="' + (b.f[k] ? 'y' : 'n') + '">' + (b.f[k] ? 'Yes' : 'No') + '</em></li>'; }).join('') + '</ul>';
   detEl.innerHTML = h;
+  detEl.classList.remove("pop"); void detEl.offsetWidth; detEl.classList.add("pop");
 }
 select(0);
 function growBars(){ barsEl.querySelectorAll('.fl').forEach(function(f, i){ setTimeout(function(){ f.style.width = f.dataset.w + '%'; }, RM ? 0 : i * 140); }); }
@@ -932,6 +1025,88 @@ document.querySelectorAll('.cad-svg rect, .cad-svg circle, .cad-svg line').forEa
   s.classList.add('draw');
 });
 new IntersectionObserver(function(es, ob){ es.forEach(function(e){ if (e.isIntersecting){ cadSec.classList.add('go'); ob.disconnect(); } }); }, {threshold:.15}).observe($('sheets'));
+
+/* ---------- scroll graphics ---------- */
+var dotsEl = $('dots'), dotEls = [], lastDots = -1;
+for (var di = 0; di < 100; di++) dotEls.push(mkdiv(dotsEl, '', ''));
+var SECS = ['who','proto','matrix','exploded','cad','price','team'];
+var decos = [];
+SECS.forEach(function(id, k){
+  var sec = $(id); if (!sec) return;
+  var d = document.createElement('div'); d.className = 'deco'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = '<i class="gl"></i><svg class="dl" viewBox="0 0 220 132"><path d="M10 120H210M10 110V130M210 110V130M30 30H120V90M120 90L170 40"/></svg>';
+  sec.insertBefore(d, sec.firstChild);
+  var gl = d.querySelector('.gl'), dl = d.querySelector('.dl');
+  gl.style.left = (k % 2 ? 18 : 80) + '%'; gl.style.top = (18 + (k * 23) % 55) + '%';
+  dl.style.left = (k % 2 ? 72 : 6) + '%'; dl.style.top = (58 + (k * 11) % 26) + '%';
+  decos.push({sec: sec, gl: gl, dl: dl});
+});
+
+/* large faint outlines: top view and isometric */
+var olT = document.querySelector('.olT'), olI = $('olI');
+var olTs = olT.querySelectorAll('rect,circle');
+(function(){
+  function P(list){ el('polygon', {points: pts(list), pathLength: '1'}, olI); }
+  P([[0,0,20],[300,0,20],[300,120,20],[0,120,20]]);
+  P([[300,0,20],[300,0,0],[300,120,0],[300,120,20]]);
+  P(cpts(150,60,42,20)); P(cpts(66,60,34,20)); P(cpts(234,60,34,20));
+  P([[-22,20,18],[-4,20,18],[-4,100,18],[-22,100,18]]);
+  P([[304,20,18],[322,20,18],[322,100,18],[304,100,18]]);
+})();
+var olIs = olI.querySelectorAll('polygon');
+var OUT = [{el: olT, nodes: olTs, sec: $('price'), dir: -1}, {el: olI, nodes: olIs, sec: $('cad'), dir: 1}];
+olTs.forEach(function(n){ n.setAttribute('pathLength', '1'); });
+function sProg(sec){ var r = sec.getBoundingClientRect(); return clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1); }
+
+/* section rail */
+var rail = $('rail'), rlF = $('rlF'), RA = rail.querySelectorAll('a');
+var RL = ['story','who','proto','matrix','exploded','cad','price','team'].map(function(id){ return id === 'story' ? story : $(id); });
+
+/* pinned horizontal strip */
+var hs = $('hstrip'), hsT = $('hsTrack');
+function hsFrame(){
+  var r = hs.getBoundingClientRect(), total = hs.offsetHeight - innerHeight;
+  var q = clamp(-r.top / total, 0, 1);
+  hsT.style.transform = 'translate3d(' + (-q * Math.max(0, hsT.scrollWidth - innerWidth)).toFixed(1) + 'px,0,0)';
+}
+
+function extraFrame(){
+  var p = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1);
+  rlF.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+  var act = 0;
+  RL.forEach(function(e, i){ if (e.getBoundingClientRect().top <= innerHeight * 0.45) act = i; });
+  Array.prototype.forEach.call(RA, function(a, i){ a.classList.toggle('on', i === act); });
+  var n = parseInt(pctEl.textContent, 10) || 0;
+  if (n !== lastDots){ lastDots = n; for (var i = 0; i < 100; i++) dotEls[i].className = i < n ? 'f' : ''; }
+  document.querySelectorAll('.co').forEach(function(c){ c.classList.toggle('on', parseFloat(c.style.opacity || 0) > .5); });
+  if (RM) return;
+  decos.forEach(function(d){
+    var q = sProg(d.sec) - .5;
+    d.gl.style.transform = 'translate3d(-50%,-50%,0) translate3d(' + (q * -90).toFixed(1) + 'px,' + (q * -170).toFixed(1) + 'px,0)';
+    d.dl.style.transform = 'translate3d(' + (q * 120).toFixed(1) + 'px,' + (q * -70).toFixed(1) + 'px,0) rotate(' + (q * 20).toFixed(2) + 'deg)';
+  });
+  OUT.forEach(function(o){
+    var q = sProg(o.sec);
+    o.el.style.transform = 'translate3d(' + ((q - .5) * o.dir * -150).toFixed(1) + 'px,0,0)';
+    var off = (1 - clamp(q * 1.5, 0, 1)).toFixed(3);
+    o.nodes.forEach(function(nd){ nd.style.strokeDasharray = '1'; nd.style.strokeDashoffset = off; });
+  });
+  hsFrame();
+}
+
+/* cursor and touch tilt */
+if (!RM) document.querySelectorAll('[data-tilt]').forEach(function(t){
+  function mv(e){
+    var r = t.getBoundingClientRect();
+    var dx = (e.clientX - r.left) / r.width * 2 - 1, dy = (e.clientY - r.top) / r.height * 2 - 1;
+    t.style.transform = 'perspective(900px) rotateX(' + (-dy * 5).toFixed(2) + 'deg) rotateY(' + (dx * 6).toFixed(2) + 'deg)';
+  }
+  t.addEventListener('pointermove', mv);
+  t.addEventListener('pointerdown', mv);
+  t.addEventListener('pointerleave', function(){ t.style.transform = ''; });
+  t.addEventListener('pointerup', function(){ t.style.transform = ''; });
+});
+extraFrame();
 
 drawStory(); navCheck();
 })();
