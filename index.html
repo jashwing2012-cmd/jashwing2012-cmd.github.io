@@ -357,6 +357,20 @@ section.pg>.inner{position:relative;z-index:1}
   .seg i,.dots div,.rail a{transition:none}
   .aud,.expl{clip-path:none}
 }
+
+.auto{position:fixed;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,22px);z-index:95;display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(10,11,14,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.35);color:#e9ebef;font-size:13px;line-height:1}
+.auto button{appearance:none;margin:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:8px 11px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s;white-space:nowrap}
+.auto button:hover{background:rgba(255,122,26,.16)}
+.auto button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.auto .pi{display:inline-block;width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+.auto.on .pi{width:9px;height:12px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.auto .spd{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.06)}
+.auto .spd button{padding:6px 9px;font-size:12px;color:#aeb3bd}
+.auto .spd button[aria-pressed="true"]{background:var(--accent);color:#0a0b0e}
+.auto .top{color:var(--accent)}
+.auto .top[hidden]{display:none}
+.auto .bar{position:absolute;left:16px;right:16px;bottom:1px;height:2px;border-radius:2px;background:var(--accent);transform-origin:left;transform:scaleX(0);opacity:.85;pointer-events:none}
+@media (max-width:560px){.auto{gap:2px;padding:4px}.auto .lbl{display:none}.auto button{padding:7px 8px}.auto .spd button{padding:5px 6px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -1109,6 +1123,96 @@ if (!RM) document.querySelectorAll('[data-tilt]').forEach(function(t){
 extraFrame();
 
 drawStory(); navCheck();
+})();
+</script>
+<div class="auto" id="auto">
+<button type="button" id="autoPlay" aria-pressed="false" aria-label="Auto scroll"><i class="pi" aria-hidden="true"></i><span class="lbl">Auto scroll</span></button>
+<span class="spd" role="group" aria-label="Auto scroll speed"><button type="button" data-s="0.6" aria-pressed="false">Slow</button><button type="button" data-s="1" aria-pressed="true">Normal</button><button type="button" data-s="1.6" aria-pressed="false">Fast</button></span>
+<button type="button" class="top" id="autoTop" hidden>Back to top</button>
+<span class="bar" id="autoBar" aria-hidden="true"></span>
+</div>
+
+<script>
+(function(){
+  var auto = document.getElementById('auto');
+  var btn = document.getElementById('autoPlay');
+  var topBtn = document.getElementById('autoTop');
+  var bar = document.getElementById('autoBar');
+  var speeds = auto.querySelectorAll('.spd button');
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var SECS = 90;
+  var playing = false, rate = 1, posF = 0, lastSet = 0, lastT = 0, maxY = 1, raf = 0;
+
+  function measure(){ maxY = Math.max(1, document.documentElement.scrollHeight - innerHeight); }
+  function paint(){ var p = Math.min(1, Math.max(0, scrollY / maxY)); bar.style.transform = 'scaleX(' + p.toFixed(4) + ')'; }
+  function setY(y){ lastSet = y; posF = y; window.scrollTo({top: y, left: 0, behavior: 'instant'}); }
+  function ui(on){ playing = on; auto.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function stop(){ if (!playing) return; ui(false); cancelAnimationFrame(raf); raf = 0; }
+  function end(){ stop(); auto.classList.add('end'); topBtn.hidden = false; }
+  function frame(now){
+    if (!playing) return;
+    var dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+    lastT = now;
+    posF = Math.min(maxY, posF + (maxY / SECS) * rate * dt);
+    setY(posF);
+    paint();
+    if (posF >= maxY - 0.5) { end(); return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function play(){
+    if (playing) return;
+    measure();
+    if (scrollY >= maxY - 2) setY(0); else setY(scrollY);
+    auto.classList.remove('end');
+    topBtn.hidden = true;
+    ui(true);
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function inAuto(t){ return !!(t && auto.contains(t)); }
+  function onScroll(){
+    paint();
+    if (playing && Math.abs(scrollY - lastSet) > 3) stop();
+  }
+
+  btn.addEventListener('click', function(){ if (playing) stop(); else play(); });
+  Array.prototype.forEach.call(speeds, function(b){
+    b.addEventListener('click', function(){
+      rate = parseFloat(b.getAttribute('data-s')) || 1;
+      Array.prototype.forEach.call(speeds, function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    });
+  });
+  topBtn.addEventListener('click', function(){
+    topBtn.hidden = true;
+    auto.classList.remove('end');
+    window.scrollTo({top: 0, left: 0, behavior: calm ? 'instant' : 'smooth'});
+  });
+
+  /* manual input always wins */
+  window.addEventListener('wheel', function(){ stop(); }, {passive: true});
+  window.addEventListener('touchstart', function(e){ if (!inAuto(e.target)) stop(); }, {passive: true});
+  window.addEventListener('touchmove', function(e){ if (!inAuto(e.target)) stop(); }, {passive: true});
+  window.addEventListener('pointerdown', function(e){
+    if (!inAuto(e.target) && e.clientX >= document.documentElement.clientWidth) stop();
+  });
+  var NAV_KEYS = {ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1, Spacebar: 1};
+  window.addEventListener('keydown', function(e){
+    var t = e.target;
+    var typing = !!(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable));
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'a' || e.key === 'A') && !typing) {
+      if (playing) stop(); else play();
+      return;
+    }
+    if (NAV_KEYS[e.key] && !inAuto(t)) stop();
+  });
+  document.addEventListener('click', function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest('a[href^="#"]') : null;
+    if (a && playing) stop();
+  }, true);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) stop(); });
+  window.addEventListener('scroll', onScroll, {passive: true});
+  window.addEventListener('resize', function(){ measure(); paint(); });
+  measure(); lastSet = scrollY; paint();
 })();
 </script>
 </body>
