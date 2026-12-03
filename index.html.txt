@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Tray V1</title>
+<meta name="description" content="Car Tray V1: a versatile, compact, and effective tray to help with multitasking in car rides. $29.95.">
+<style>
+:root{
+  --bg:#08090b;
+  --bg2:#0e1013;
+  --ink:#f3f3f1;
+  --mute:#8f939c;
+  --line:rgba(255,255,255,.12);
+  --accent:#ff7a1a;
+  --ok:#8fe3b0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;line-height:1.5;font-size:17px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#000;padding:8px 12px;border-radius:6px;z-index:200;font-weight:700}
+.skip:focus{left:8px}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(18px,4vw,48px);transition:transform .45s cubic-bezier(.2,.7,.2,1),background .3s;background:linear-gradient(#08090bd9,#08090b00)}
+.nav.hide{transform:translateY(-110%)}
+.nav .logo{font-weight:700;letter-spacing:.04em;text-decoration:none;font-size:15px}
+.nav .logo i{font-style:normal;color:var(--accent)}
+.nav ul{display:flex;gap:clamp(12px,2.2vw,30px);list-style:none;margin:0;padding:0}
+.nav a.l{font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#c9ccd3;position:relative;padding:4px 0}
+.nav a.l::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nav a.l:hover::after,.nav a.l:focus-visible::after{transform:scaleX(1)}
+
+/* story */
+.story{position:relative;height:640vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;perspective:2200px;perspective-origin:50% 40%;background:radial-gradient(70% 60% at 50% 45%,#16181d 0%,#08090b 70%)}
+.scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.tray3d{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.tray3d div{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.box{width:0;height:0}
+.f{backface-visibility:hidden}
+.f.t{background:linear-gradient(140deg,#eceef2 0%,#c9ced7 55%,#aeb4bf 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.f.fr{background:linear-gradient(#9aa1ad,#6a707c)}
+.f.bk{background:linear-gradient(#7d838f,#5a606b)}
+.f.rt{background:linear-gradient(90deg,#8a909c,#6c727e)}
+.f.lf{background:linear-gradient(90deg,#6c727e,#555b66)}
+.flap .f.t{background:linear-gradient(140deg,#d8dce3,#b3b9c4)}
+.hinge .f.t{background:linear-gradient(140deg,#ffb06b,#ff7a1a)}
+.hinge .f.fr,.hinge .f.bk{background:#c9590c}
+.hinge .f.rt,.hinge .f.lf{background:#b24d08}
+.disc{border-radius:50%}
+.recess{background:radial-gradient(circle at 40% 35%,#2c2f36 0%,#15171b 62%,#0d0e11 100%);box-shadow:inset 0 10px 30px rgba(0,0,0,.8),0 0 0 3px rgba(255,255,255,.35)}
+.ringw{background:linear-gradient(#d9dde4,#9aa1ad)}
+.ringtop{background:linear-gradient(140deg,#f2f4f7,#c4cad4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.hole{background:radial-gradient(circle at 40% 35%,#2a2d34,#0f1013 70%);box-shadow:inset 0 8px 18px rgba(0,0,0,.85)}
+.slot{background:#14161a;border-radius:3px;box-shadow:inset 0 2px 4px rgba(0,0,0,.9)}
+.pin{background:#14161a;border-radius:50%}
+.shadow3d{background:rgba(0,0,0,.7);filter:blur(34px);border-radius:60px}
+
+.hero-title{position:absolute;left:0;right:0;top:calc(9vh + 40px);text-align:center;margin:0;font-weight:700;font-size:clamp(3.2rem,10vw,9rem);letter-spacing:-.045em;line-height:.95;pointer-events:none}
+.hero-title span{color:var(--accent)}
+.hero-sub{position:absolute;left:0;right:0;bottom:15vh;text-align:center;margin:0 auto;max-width:34ch;color:#bfc3cb;font-size:clamp(1rem,1.6vw,1.3rem);pointer-events:none}
+.cue{position:absolute;left:50%;bottom:4.5vh;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.cue i{display:block;width:1px;height:38px;background:linear-gradient(var(--accent),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+.co{position:absolute;top:50%;max-width:min(380px,36vw);opacity:0;pointer-events:none;will-change:opacity,transform}
+.co.L{left:max(24px,6vw)}
+.co.R{right:max(24px,6vw)}
+.co .n{display:block;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.co h2{font-size:clamp(2rem,4.2vw,3.6rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;font-weight:700}
+.co p{margin:0;color:#aeb2bb;font-size:1.02rem;max-width:30ch}
+.co.big h2{font-size:clamp(5rem,13vw,11rem);letter-spacing:-.06em;margin-bottom:6px}
+.co.big h2 sup{font-size:.4em;vertical-align:top;position:relative;top:.15em;margin-left:.06em}
+.co .line{display:block;width:44px;height:1px;background:var(--accent);margin:0 0 16px}
+
+/* sections */
+section.pg{position:relative;padding:clamp(80px,14vw,170px) clamp(20px,6vw,90px)}
+.inner{max-width:1180px;margin:0 auto}
+.k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:0 0 22px;display:block}
+h2.h{font-size:clamp(2.1rem,5.4vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 30px;font-weight:700;max-width:16ch}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* price */
+.price{background:linear-gradient(#08090b,#0d0f12)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:20px}
+.fig{padding:30px 22px 34px 0;border-right:1px solid var(--line);padding-left:22px}
+.fig:first-child{padding-left:0}
+.fig:last-child{border-right:0}
+.fig b{display:block;font-size:clamp(2.2rem,4.8vw,4.2rem);letter-spacing:-.045em;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.fig.acc b{color:var(--accent)}
+.fig span{display:block;margin-top:12px;color:var(--mute);font-size:.92rem;max-width:20ch}
+.blk{margin-top:clamp(70px,10vw,130px)}
+.blk h3{font-size:clamp(1.5rem,2.8vw,2.3rem);letter-spacing:-.025em;margin:0 0 8px;font-weight:700}
+.blk .sub{color:var(--mute);margin:0 0 34px;max-width:52ch}
+.cmp{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(24px,5vw,70px);align-items:start}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:118px 1fr 78px;gap:14px;align-items:center;background:none;border:0;padding:10px 0;text-align:left;cursor:pointer;border-bottom:1px solid var(--line)}
+.brow .nm{font-size:.95rem;color:#c9ccd3;transition:color .2s}
+.brow .tr{height:26px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;position:relative}
+.brow .fl{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#5a606b,#9097a3);border-radius:3px;transition:width 1.2s cubic-bezier(.2,.7,.2,1),filter .2s}
+.brow.ours .fl{background:linear-gradient(90deg,#ff7a1a,#ffa561)}
+.brow .pr{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.brow:hover .nm,.brow[aria-pressed="true"] .nm{color:#fff}
+.brow:hover .fl{filter:brightness(1.2)}
+.brow[aria-pressed="true"]{border-bottom-color:var(--accent)}
+.detail{border-top:1px solid var(--line);padding-top:6px;min-height:340px}
+.detail h4{margin:16px 0 4px;font-size:1.5rem;letter-spacing:-.02em}
+.detail .meta{color:var(--mute);font-size:.92rem;margin:0 0 14px}
+.detail .delta{color:var(--accent);font-weight:700;margin:0 0 14px}
+.detail ul{list-style:none;margin:0;padding:0}
+.detail li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.detail li em{font-style:normal;font-weight:700}
+.detail li em.y{color:var(--ok)}
+.detail li em.n{color:#e07a6e}
+
+/* profit per tray */
+.pbar{display:flex;height:58px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.05);margin-top:8px}
+.pbar i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1),filter .2s}
+.pbar i:hover{filter:brightness(1.25)}
+.pbar .pc{background:#5a606b}
+.pbar .pp{background:linear-gradient(90deg,#ff7a1a,#ffa561)}
+.rv.in .pbar .pc{width:18.4%}
+.rv.in .pbar .pp{width:81.6%}
+.plab{display:flex;justify-content:space-between;color:var(--mute);font-size:.88rem;margin-top:12px;gap:20px}
+.peq{display:flex;align-items:baseline;flex-wrap:wrap;gap:14px 22px;margin-top:40px;font-size:clamp(2rem,4.6vw,3.6rem);letter-spacing:-.04em;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.peq .op{color:var(--mute);font-size:.36em;letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+.peq small{display:block;font-size:.3em;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-weight:400;margin-top:10px}
+.peq b{color:var(--accent)}
+
+/* audience */
+.aud-g{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(30px,6vw,90px);align-items:start}
+.aw{display:grid;grid-template-columns:110px 1fr 86px;gap:18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.aw span{color:#c9ccd3}
+.aw .tr{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.aw .tr i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#5a606b,#9097a3);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.aw.top .tr i{background:linear-gradient(90deg,#ff7a1a,#ffa561)}
+.rv.in .aw .tr i{width:var(--w)}
+.aw b{text-align:right;font-size:clamp(1.3rem,2.4vw,1.8rem);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.aud-n{display:grid;gap:30px;padding-top:6px}
+.aud-n p{margin:0;color:#c9ccd3}
+.aud-n b{display:block;color:var(--mute);font-weight:400;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+
+/* prototype before and after */
+input[type=range]{width:100%;accent-color:var(--accent);height:34px;background:transparent}
+.ba{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:radial-gradient(70% 70% at 50% 50%,#17191e,#08090b);--x:50%}
+.ba svg{position:absolute;inset:0;width:100%;height:100%}
+.ba .old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.ba .hd{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--accent);pointer-events:none}
+.ba-ctl{margin-top:18px}
+.cap{display:flex;justify-content:space-between;gap:20px;color:var(--mute);font-size:.9rem;margin-top:8px}
+.cap span:last-child{text-align:right}
+
+/* feature matrix */
+.mxs{overflow:hidden}
+.mxw{overflow-x:auto;max-width:100%;margin-top:30px;border-top:1px solid var(--line)}
+.mx{width:100%;border-collapse:collapse;min-width:560px;font-size:.95rem}
+.mx th,.mx td{padding:16px 10px;border-bottom:1px solid var(--line);text-align:center;font-weight:400}
+.mx th:first-child{text-align:left;color:#c9ccd3;padding-left:0}
+.mx thead th{font-weight:700;color:#fff;font-size:.9rem;padding-top:22px}
+.mx .us{background:rgba(255,122,26,.07)}
+.ck{display:inline-block;width:22px;height:22px;vertical-align:middle}
+.ck svg{width:100%;height:100%;overflow:visible}
+.ck path{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)}
+.rv.in .ck path{stroke-dashoffset:0}
+.no{color:#5e6470;font-size:.85rem}
+.note{color:var(--mute);font-size:.85rem;margin-top:16px;max-width:60ch}
+
+.proj{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vw,40px);align-items:end}
+.yr .cols{height:260px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid var(--line)}
+.yr .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.yr .col i{display:block;width:100%;height:0;background:#4a505b;border-radius:3px 3px 0 0;transition:height 1.3s cubic-bezier(.2,.7,.2,1)}
+.yr .col.pf i{background:var(--accent)}
+.yr .col.ex i{background:#8f939c}
+.yr.in .col i{height:var(--h)}
+.yr .col small{display:block;font-size:.72rem;color:var(--mute);margin-bottom:6px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yr h5{margin:14px 0 4px;font-size:1.05rem}
+.yr .lg{display:flex;gap:10px;font-size:.72rem;color:var(--mute)}
+.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:20px;border-top:1px solid var(--line);padding-top:26px}
+.mk p{margin:0;color:#c9ccd3}
+.mk b{display:block;color:var(--mute);font-weight:400;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+
+/* exploded */
+.expl{background:#0b0c0f}
+.exg{display:grid;grid-template-columns:1.5fr .7fr;gap:clamp(20px,4vw,60px);align-items:center}
+.exs{position:relative}
+.exs svg{display:block;width:100%;height:auto}
+.ctl{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 18px;cursor:pointer;font-size:.85rem;display:flex;gap:8px;align-items:center;transition:background .2s}
+.ctl:hover{background:rgba(255,122,26,.18)}
+.ctl i{display:inline-block;width:10px;height:12px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.ctl[aria-pressed="true"] i{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+.parts{list-style:none;margin:0;padding:0;counter-reset:p}
+.parts li{display:grid;grid-template-columns:34px 1fr;padding:15px 0;border-bottom:1px solid var(--line);transition:padding .25s}
+.parts li:hover{padding-left:8px}
+.parts li::before{counter-increment:p;content:counter(p);color:var(--accent);font-weight:700}
+.parts b{display:block;font-weight:700}
+.parts span{color:var(--mute);font-size:.9rem}
+
+/* CAD */
+.cad{background:var(--bg)}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:30px}
+.sheet{background:#0a0b0e;padding:22px;margin:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px}
+.sheet svg{display:block;width:100%;height:auto}
+.sheet figcaption{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:10px}
+.cad-line{stroke:#e8eaee;stroke-width:1.2;fill:none}
+.cad-thin{stroke:#8e939d;stroke-width:.8;fill:none}
+.cad-dim{stroke:var(--accent);stroke-width:.9;fill:none}
+.cad-center{stroke:#5e6470;stroke-width:.7;stroke-dasharray:8 3 2 3;fill:none}
+.cad-dimtext{fill:var(--accent);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10px}
+.cad-callout{fill:#fff;font-family:Helvetica,Arial,sans-serif;font-size:11px;font-weight:700}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.cad.go .draw{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)}
+.cad .fade{opacity:0;transition:opacity 1s .9s}
+.cad.go .fade{opacity:1}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-top:0}
+.tb div{padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.9rem}
+.tb div:nth-child(4n){border-right:0}
+.tb small{display:block;color:var(--mute);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.legend{columns:2;column-gap:40px;list-style:none;padding:0;margin:26px 0 0;color:#aeb2bb;font-size:.95rem}
+.legend li{margin-bottom:8px;break-inside:avoid}
+.legend b{color:var(--accent);margin-right:10px}
+
+/* team */
+.team{background:#0d0f12}
+.tm{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line)}
+.tm li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:24px 0;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.tm li::before{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tm li:hover::before{transform:scaleX(1)}
+.tm b{font-size:clamp(1.5rem,3.6vw,3rem);letter-spacing:-.03em;font-weight:700;transition:transform .4s,color .3s}
+.tm li:hover b{transform:translateX(10px);color:#fff}
+.tm span{color:var(--mute);text-align:right}
+footer{padding:60px clamp(20px,6vw,90px) 70px;border-top:1px solid var(--line);color:var(--mute);font-size:.88rem;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer strong{color:#fff}
+
+@media (max-width:900px){
+  .figs{grid-template-columns:1fr 1fr}
+  .fig{border-bottom:1px solid var(--line)}
+  .fig:nth-child(2){border-right:0}
+  .fig:nth-child(3){padding-left:0}
+  .cmp,.exg,.aud-g{grid-template-columns:1fr}
+  .proj{grid-template-columns:1fr}
+  .mk{grid-template-columns:1fr}
+  .sheets{grid-template-columns:1fr}
+  .tb{grid-template-columns:1fr 1fr}
+  .tb div:nth-child(4n){border-right:1px solid var(--line)}
+  .tb div:nth-child(2n){border-right:0}
+  .legend{columns:1}
+}
+@media (max-width:700px){
+  body{font-size:16px}
+  .nav ul{gap:10px}
+  .nav ul li:nth-child(n+4){display:none}
+  .co{top:auto;bottom:7vh;left:22px!important;right:22px!important;max-width:none}
+  .co.big{bottom:8vh}
+  .co p{max-width:none}
+  .co h2{font-size:2.2rem}
+  .co.big h2{font-size:5.2rem}
+  .hero-title{top:calc(7vh + 44px)}
+  .hero-sub{bottom:13vh}
+  .brow{grid-template-columns:86px 1fr 66px;gap:10px}
+  .tm li{flex-direction:column;gap:4px}
+  .tm span{text-align:left}
+  .yr .col small{font-size:.6rem}
+  .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fig{min-width:0;padding-left:14px}
+  .fig:nth-child(odd){padding-left:0}
+  .fig b{font-size:2rem;overflow-wrap:anywhere}
+  .peq{font-size:1.9rem}
+  .aw{grid-template-columns:84px 1fr 60px;gap:12px}
+  .cap{flex-direction:column;gap:6px}
+  .cap span:last-child{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .cue i{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+  .fl,.yr .col i,.split i{transition:none!important}
+  .cad .draw{stroke-dashoffset:0;transition:none!important}
+  .cad .fade{opacity:1;transition:none}
+  .ck path,.aw .tr i,.pbar i{transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#price">Skip to pricing</a>
+
+<nav class="nav" id="nav" aria-label="Main">
+  <a class="logo" href="#top">Car Tray <i>V1</i></a>
+  <ul>
+    <li><a class="l" href="#story-end">Product</a></li>
+    <li><a class="l" href="#price">Price</a></li>
+    <li><a class="l" href="#exploded">Exploded</a></li>
+    <li><a class="l" href="#cad">CAD</a></li>
+    <li><a class="l" href="#team">Team</a></li>
+  </ul>
+</nav>
+
+<main>
+<div class="story" id="top">
+  <div class="stage" id="stage">
+    <h1 class="hero-title" id="heroTitle">Car Tray <span>V1</span></h1>
+    <p class="hero-sub" id="heroSub">A versatile, compact, and effective tray to help with multitasking in car rides.</p>
+    <a class="cue" id="cue" href="#who"><span>Scroll</span><i></i></a>
+
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="shadow3d" id="shadow"></div>
+      <div class="tray3d" id="tray"></div>
+    </div>
+
+    <div class="co L big" id="coProblem" data-s=".16" data-e=".35">
+      <span class="n">The problem</span>
+      <h2><span id="pct">0</span><sup>%</sup></h2>
+      <p>of respondents say managing food or drinks in the car is a problem. Spilling, not enough space, inconvenient to eat.</p>
+    </div>
+    <div class="co R" id="coRecess" data-s=".38" data-e=".55">
+      <span class="line"></span>
+      <h2>One surface for everything.</h2>
+      <p>A long plate with a raised rim and a central circular recess.</p>
+    </div>
+    <div class="co L" id="coCups" data-s=".565" data-e=".69">
+      <span class="line"></span>
+      <h2>Two cup holders.</h2>
+      <p>One near each end, with raised rings.</p>
+    </div>
+    <div class="co R" id="coFlaps" data-s=".72" data-e=".87">
+      <span class="line"></span>
+      <h2>End flaps on hinge tabs.</h2>
+      <p>Two flaps swing up from the ends of the plate.</p>
+    </div>
+    <div class="co L" id="coFinal" data-s=".885" data-e="1.2">
+      <span class="line"></span>
+      <h2>Compact. Attaches to the seat.</h2>
+      <p>Adjustable height, a charging port, and a bottle holder. 3D printed in PLA.</p>
+    </div>
+  </div>
+</div>
+<div id="story-end"></div>
+
+<section class="pg aud" id="who" aria-labelledby="whoTitle">
+  <div class="inner">
+    <span class="k rv">Who it is for</span>
+    <h2 class="h rv" id="whoTitle">Teens were the top answer.</h2>
+    <div class="aud-g">
+      <div class="rv">
+        <p class="sub" style="color:var(--mute);margin:0 0 14px">Asked who the tray should be tailored to.</p>
+        <div class="aw top"><span>Teens</span><div class="tr" aria-hidden="true"><i style="--w:76.3%"></i></div><b data-count="76.3" data-dec="1" data-suf="%">76.3%</b></div>
+        <div class="aw"><span>Adults</span><div class="tr" aria-hidden="true"><i style="--w:16.9%"></i></div><b data-count="16.9" data-dec="1" data-suf="%">16.9%</b></div>
+        <div class="aw"><span>Children</span><div class="tr" aria-hidden="true"><i style="--w:6.8%"></i></div><b data-count="6.8" data-dec="1" data-suf="%">6.8%</b></div>
+      </div>
+      <div class="aud-n rv">
+        <p><b>Who</b>Car owners about 18 to 60 who eat in the car often.</p>
+        <p><b>Where</b>Urban and suburban US.</p>
+        <p><b>What they want</b>Convenience, storage and practical use.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pg proto" id="proto" aria-labelledby="protoTitle">
+  <div class="inner">
+    <span class="k rv">Prototype</span>
+    <h2 class="h rv" id="protoTitle">The new prototype is bigger.</h2>
+    <div class="ba rv" id="ba" role="img" aria-label="Before and after: the old prototype was smaller with limited space, the new one is bigger with more space">
+      <svg viewBox="0 0 600 340" aria-hidden="true">
+        <defs><linearGradient id="gNew" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f4"/><stop offset="1" stop-color="#9ea5b1"/></linearGradient></defs>
+        <rect x="70" y="70" width="460" height="200" rx="22" fill="url(#gNew)"/>
+        <circle cx="300" cy="170" r="78" fill="#16181d"/>
+        <circle cx="150" cy="170" r="46" fill="#16181d" stroke="#f3f3f1" stroke-opacity=".5" stroke-width="3"/>
+        <circle cx="450" cy="170" r="46" fill="#16181d" stroke="#f3f3f1" stroke-opacity=".5" stroke-width="3"/>
+      </svg>
+      <svg class="old" viewBox="0 0 600 340" aria-hidden="true">
+        <defs><linearGradient id="gOld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e5eb"/><stop offset="1" stop-color="#8f96a2"/></linearGradient></defs>
+        <rect x="200" y="122" width="200" height="96" rx="14" fill="url(#gOld)"/>
+        <circle cx="300" cy="170" r="30" fill="#16181d"/>
+      </svg>
+      <div class="hd" aria-hidden="true"></div>
+    </div>
+    <input type="range" id="baR" class="ba-ctl" min="0" max="100" value="50" aria-label="Slide to compare the old and new prototype">
+    <div class="cap"><span>Old prototype: smaller, limited space</span><span>New prototype: bigger, more space</span></div>
+    <p class="note">Schematic, not to scale. The final solution keeps it sturdy, adds a bottle holder, and makes it compact.</p>
+  </div>
+</section>
+
+<section class="pg mxs" id="matrix" aria-labelledby="mxTitle">
+  <div class="inner">
+    <span class="k rv">Features</span>
+    <h2 class="h rv" id="mxTitle">Feature by feature.</h2>
+    <div class="mxw rv"><table class="mx" id="mx"></table></div>
+    <p class="note">From the team's competitor table. Prices and ratings are in the price section.</p>
+  </div>
+</section>
+
+<section class="pg expl" id="exploded" aria-labelledby="exTitle">
+  <div class="inner">
+    <span class="k rv">Exploded view</span>
+    <h2 class="h rv" id="exTitle">Five parts. One tray.</h2>
+    <div class="exg">
+      <div class="exs rv">
+        <svg id="exSvg" viewBox="0 0 600 430" role="img" aria-labelledby="exT exD">
+          <title id="exT">Exploded isometric view of the car tray</title>
+          <desc id="exD">A looping animation. The base tray, two end flaps and two hinge tabs separate along their axes, hold, then reassemble. Numbered labels appear as they separate.</desc>
+          <g id="exLead"></g><g id="exParts"></g><g id="exLab"></g>
+        </svg>
+        <button type="button" class="ctl" id="exCtl" aria-pressed="false"><i aria-hidden="true"></i><span id="exCtlT">Pause</span></button>
+      </div>
+      <ol class="parts rv" aria-label="Parts list">
+        <li><div><b>Base tray</b><span>Plate with raised rim, central recess, cup holes, rail slots</span></div></li>
+        <li><div><b>End flap, left</b><span>Swings up from the left end</span></div></li>
+        <li><div><b>End flap, right</b><span>Swings up from the right end</span></div></li>
+        <li><div><b>Hinge tab, left</b><span>Mates with a notch in the plate</span></div></li>
+        <li><div><b>Hinge tab, right</b><span>Mates with a notch in the plate</span></div></li>
+      </ol>
+    </div>
+    <p class="note">Nominal proportions from the design photo. No fasteners are drawn.</p>
+  </div>
+</section>
+
+<section class="pg cad" id="cad" aria-labelledby="cadTitle">
+  <div class="inner">
+    <span class="k rv">Engineering drawings</span>
+    <h2 class="h rv" id="cadTitle">Drawn to proportion.</h2>
+    <p class="sub rv" style="color:var(--mute);max-width:56ch">Every dimension is nominal: proportional to the design photo, not measured.</p>
+
+    <div class="sheets" id="sheets">
+      <figure class="sheet">
+        <svg class="cad-svg" viewBox="0 0 380 190" role="img" aria-labelledby="tT tD">
+          <title id="tT">Top view</title><desc id="tD">Plan view of a nominal 300 by 120 millimetre tray with a central circular recess, two cup holes, rail slots and end flaps.</desc>
+          <rect class="cad-line" x="40" y="40" width="300" height="120" rx="6"/>
+          <rect class="cad-thin" x="48" y="48" width="284" height="104" rx="4"/>
+          <line class="cad-center" x1="190" y1="28" x2="190" y2="172"/>
+          <line class="cad-center" x1="28" y1="100" x2="352" y2="100"/>
+          <circle class="cad-line" cx="190" cy="100" r="42"/>
+          <circle class="cad-line" cx="96" cy="100" r="28"/>
+          <circle class="cad-line" cx="284" cy="100" r="28"/>
+          <circle class="cad-thin" cx="96" cy="100" r="34"/>
+          <circle class="cad-thin" cx="284" cy="100" r="34"/>
+          <rect class="cad-thin" x="60" y="52" width="110" height="5"/>
+          <rect class="cad-thin" x="210" y="52" width="110" height="5"/>
+          <rect class="cad-thin" x="60" y="143" width="110" height="5"/>
+          <rect class="cad-thin" x="210" y="143" width="110" height="5"/>
+          <g class="cad-thin"><circle cx="52" cy="78" r="2.2"/><circle cx="52" cy="92" r="2.2"/><circle cx="52" cy="106" r="2.2"/><circle cx="52" cy="120" r="2.2"/><circle cx="328" cy="78" r="2.2"/><circle cx="328" cy="92" r="2.2"/><circle cx="328" cy="106" r="2.2"/><circle cx="328" cy="120" r="2.2"/></g>
+          <rect class="cad-line" x="10" y="72" width="28" height="56" rx="3"/>
+          <rect class="cad-line" x="342" y="72" width="28" height="56" rx="3"/>
+          <rect class="cad-thin" x="36" y="88" width="6" height="24"/>
+          <rect class="cad-thin" x="338" y="88" width="6" height="24"/>
+          <line class="cad-dim" x1="40" y1="24" x2="340" y2="24"/>
+          <line class="cad-dim" x1="40" y1="20" x2="40" y2="28"/>
+          <line class="cad-dim" x1="340" y1="20" x2="340" y2="28"/>
+          <line class="cad-dim" x1="364" y1="40" x2="364" y2="160"/>
+          <line class="cad-dim" x1="360" y1="40" x2="368" y2="40"/>
+          <line class="cad-dim" x1="360" y1="160" x2="368" y2="160"/>
+          <g class="fade">
+            <text class="cad-dimtext" x="190" y="17" text-anchor="middle">300 nominal</text>
+            <text class="cad-dimtext" x="377" y="104" text-anchor="middle" transform="rotate(-90 377 104)">120 nominal</text>
+            <text class="cad-callout" x="190" y="72" text-anchor="middle">1</text>
+            <text class="cad-callout" x="96" y="66" text-anchor="middle">2</text>
+            <text class="cad-callout" x="284" y="66" text-anchor="middle">2</text>
+            <text class="cad-callout" x="130" y="183" text-anchor="middle">3</text>
+            <text class="cad-callout" x="24" y="66" text-anchor="middle">4</text>
+            <text class="cad-callout" x="356" y="66" text-anchor="middle">4</text>
+          </g>
+        </svg>
+        <figcaption>Top view</figcaption>
+      </figure>
+      <figure class="sheet">
+        <svg class="cad-svg" viewBox="0 0 380 190" role="img" aria-labelledby="fT fD">
+          <title id="fT">Front view</title><desc id="fD">Front elevation showing the raised rim, plate thickness and end flaps, nominal.</desc>
+          <rect class="cad-line" x="40" y="96" width="300" height="10"/>
+          <rect class="cad-line" x="40" y="76" width="300" height="20"/>
+          <rect class="cad-thin" x="48" y="82" width="284" height="8"/>
+          <rect class="cad-line" x="10" y="70" width="28" height="36" rx="2"/>
+          <rect class="cad-line" x="342" y="70" width="28" height="36" rx="2"/>
+          <line class="cad-center" x1="190" y1="60" x2="190" y2="120"/>
+          <line class="cad-dim" x1="40" y1="140" x2="340" y2="140"/>
+          <line class="cad-dim" x1="40" y1="136" x2="40" y2="144"/>
+          <line class="cad-dim" x1="340" y1="136" x2="340" y2="144"/>
+          <g class="fade">
+            <text class="cad-dimtext" x="190" y="158" text-anchor="middle">300 nominal</text>
+            <text class="cad-dimtext" x="350" y="90" text-anchor="start">rim 20</text>
+            <text class="cad-dimtext" x="350" y="104" text-anchor="start">plate 10</text>
+            <text class="cad-callout" x="190" y="68" text-anchor="middle">5</text>
+          </g>
+        </svg>
+        <figcaption>Front view</figcaption>
+      </figure>
+      <figure class="sheet">
+        <svg class="cad-svg" viewBox="0 0 380 190" role="img" aria-labelledby="sT sD">
+          <title id="sT">Side view</title><desc id="sD">Side elevation with a nominal 120 millimetre depth, the plate, rim and an end flap.</desc>
+          <rect class="cad-line" x="120" y="96" width="120" height="10"/>
+          <rect class="cad-line" x="120" y="76" width="120" height="20"/>
+          <rect class="cad-line" x="120" y="62" width="12" height="34" rx="2"/>
+          <line class="cad-center" x1="180" y1="56" x2="180" y2="128"/>
+          <line class="cad-dim" x1="120" y1="140" x2="240" y2="140"/>
+          <line class="cad-dim" x1="120" y1="136" x2="120" y2="144"/>
+          <line class="cad-dim" x1="240" y1="136" x2="240" y2="144"/>
+          <g class="fade">
+            <text class="cad-dimtext" x="180" y="158" text-anchor="middle">120 nominal</text>
+            <text class="cad-dimtext" x="250" y="96" text-anchor="start">plate 10</text>
+            <text class="cad-dimtext" x="250" y="82" text-anchor="start">rim 20</text>
+          </g>
+        </svg>
+        <figcaption>Side view</figcaption>
+      </figure>
+      <figure class="sheet">
+        <svg class="cad-svg" id="isoSvg" viewBox="186 136 388 258" role="img" aria-labelledby="iT iD">
+          <title id="iT">Isometric view</title><desc id="iD">Isometric projection of the nominal tray with the central recess, cup holes, rail slots and end flaps.</desc>
+          <g id="isoG" class="fade"></g>
+        </svg>
+        <figcaption>Isometric</figcaption>
+      </figure>
+    </div>
+    <div class="tb">
+      <div><small>Part</small>Car Tray V1, base tray with end flaps</div>
+      <div><small>Material</small>PLA, 3D printed</div>
+      <div><small>Units</small>mm, nominal</div>
+      <div><small>Scale</small>Not to scale</div>
+      <div><small>Date</small>2026-12-03</div>
+      <div><small>Sheet</small>1 of 1</div>
+      <div><small>Dimensions</small>Nominal, not measured</div>
+      <div><small>Project</small>Car Tray V1</div>
+    </div>
+    <ul class="legend">
+      <li><b>1</b>Central circular recess</li>
+      <li><b>2</b>Cup holes with raised rings</li>
+      <li><b>3</b>Rail slots along both long edges</li>
+      <li><b>4</b>End flaps with hinge tabs</li>
+      <li><b>5</b>Raised rim</li>
+      <li><b>6</b>Rows of small holes near each end</li>
+    </ul>
+  </div>
+</section>
+
+<section class="pg price" id="price" aria-labelledby="priceTitle">
+  <div class="inner">
+    <span class="k rv">Price and market</span>
+    <h2 class="h rv" id="priceTitle">It costs $5.50 to make. It sells for $29.95.</h2>
+
+    <div class="figs rv">
+      <div class="fig acc"><b data-count="29.95" data-pre="$" data-dec="2">$29.95</b><span>selling price per tray</span></div>
+      <div class="fig"><b data-count="5.5" data-pre="$" data-dec="2">$5.50</b><span>of PLA filament per 3D printed tray</span></div>
+      <div class="fig"><b data-count="24.45" data-pre="$" data-dec="2">$24.45</b><span>profit per tray sold</span></div>
+      <div class="fig"><b data-count="400" data-pre="" data-suf="%+" data-dec="0">400%+</b><span>ROI, as stated in the team's presentation</span></div>
+    </div>
+
+    <div class="blk rv">
+      <h3>Priced under every best seller.</h3>
+      <p class="sub">Select a tray to see its price gap and features. Prices and ratings are as the team recorded them.</p>
+      <div class="cmp">
+        <div class="bars" id="bars" role="group" aria-label="Price comparison"></div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="blk rv" id="profit">
+      <h3>Profit per tray.</h3>
+      <p class="sub">Selling price minus PLA cost, per tray, as the team's presentation states it.</p>
+      <div class="pbar" role="img" aria-label="Of the $29.95 price, $5.50 is PLA cost and $24.45 is profit">
+        <i class="pc" title="PLA cost, $5.50"></i><i class="pp" title="Profit, $24.45"></i>
+      </div>
+      <div class="plab" aria-hidden="true"><span>PLA cost, 18.4%</span><span>Profit, 81.6%</span></div>
+      <div class="peq">
+        <span>$29.95<small>price</small></span><span class="op">minus</span>
+        <span>$5.50<small>PLA cost</small></span><span class="op">equals</span>
+        <b>$24.45<small>profit</small></b>
+      </div>
+    </div>
+
+    <div class="blk rv">
+      <h3>Three-year projection.</h3>
+      <p class="sub">Gross figures in US dollars, from the team's financial projection.</p>
+      <div class="proj" id="proj"></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="pg team" id="team" aria-labelledby="teamTitle">
+  <div class="inner">
+    <span class="k rv">Team</span>
+    <h2 class="h rv" id="teamTitle">The people behind it.</h2>
+    <ul class="tm rv">
+      <li><b>Atharv Pashupati</b><span>Chief Executive Officer</span></li>
+      <li><b>Samay Patel</b><span>Chief Technology Officer</span></li>
+      <li><b>Kavin Chandramohan</b><span>Chief Financial Officer</span></li>
+      <li><b>Jashwin Gaddam</b><span>Chief Marketing Officer</span></li>
+      <li><b>Soham Sarkar</b><span>Chief Operating Officer</span></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><strong>Car Tray V1</strong><br>A versatile, compact, and effective tray to help with multitasking in car rides.</div>
+  <div>Drawings use nominal proportions.<br><a href="#top">Back to top</a></div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var NS = 'http://www.w3.org/2000/svg';
+function $(id){ return document.getElementById(id); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function ease(t){ return t*t*(3-2*t); }
+
+/* ---------- 3D tray (CSS) ---------- */
+var tray = $('tray'), scene = $('scene'), shadow = $('shadow');
+function mkdiv(parent, cls, css){
+  var d = document.createElement('div');
+  if (cls) d.className = cls;
+  if (css) d.style.cssText = css;
+  parent.appendChild(d);
+  return d;
+}
+function box(parent, o){
+  var g = mkdiv(parent, 'box ' + (o.cls || ''), 'transform:translate3d(' + (o.x||0) + 'px,' + (o.y||0) + 'px,' + (o.z||0) + 'px)');
+  var w = o.w, d = o.d, h = o.h;
+  mkdiv(g, 'f t', 'width:'+w+'px;height:'+d+'px;margin:'+(-d/2)+'px 0 0 '+(-w/2)+'px;transform:translateZ('+(h/2)+'px);border-radius:'+(o.r||0)+'px');
+  mkdiv(g, 'f fr', 'width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px;transform:translateY('+(d/2)+'px) rotateX(-90deg)');
+  mkdiv(g, 'f bk', 'width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px;transform:translateY('+(-d/2)+'px) rotateX(90deg)');
+  mkdiv(g, 'f rt', 'width:'+h+'px;height:'+d+'px;margin:'+(-d/2)+'px 0 0 '+(-h/2)+'px;transform:translateX('+(w/2)+'px) rotateY(90deg)');
+  mkdiv(g, 'f lf', 'width:'+h+'px;height:'+d+'px;margin:'+(-d/2)+'px 0 0 '+(-h/2)+'px;transform:translateX('+(-w/2)+'px) rotateY(-90deg)');
+  return g;
+}
+function disc(parent, cls, x, y, z, D){
+  return mkdiv(parent, 'disc ' + cls, 'width:'+D+'px;height:'+D+'px;margin:'+(-D/2)+'px 0 0 '+(-D/2)+'px;transform:translate3d('+x+'px,'+y+'px,'+z+'px)');
+}
+function flat(parent, cls, x, y, z, w, d){
+  return mkdiv(parent, cls, 'width:'+w+'px;height:'+d+'px;margin:'+(-d/2)+'px 0 0 '+(-w/2)+'px;transform:translate3d('+x+'px,'+y+'px,'+z+'px)');
+}
+var flapR, flapL;
+(function build(){
+  box(tray, {w:600,d:240,h:16,x:0,y:0,z:0,r:4});
+  // recess
+  disc(tray, 'recess', 0, 0, 8.6, 176);
+  // cup holders: stacked discs make a raised ring wall
+  [-200, 200].forEach(function(cx){
+    for (var z = 9; z <= 21; z += 2){ disc(tray, 'ringw', cx, 0, z, 138); }
+    disc(tray, 'ringtop', cx, 0, 22, 138);
+    disc(tray, 'hole', cx, 0, 22.6, 98);
+  });
+  // rail slots
+  [[-120,-86],[120,-86],[-120,86],[120,86]].forEach(function(p){ flat(tray, 'slot', p[0], p[1], 8.6, 150, 8); });
+  // small hole rows near ends
+  [-272, 272].forEach(function(x){ for (var i=-1.5;i<=1.5;i++){ disc(tray,'pin',x,i*18,8.6,7); } });
+  // rim
+  box(tray, {w:600,d:12,h:20,x:0,y:-114,z:18,r:3});
+  box(tray, {w:600,d:12,h:20,x:0,y:114,z:18,r:3});
+  box(tray, {w:12,d:216,h:20,x:-294,y:0,z:18});
+  box(tray, {w:12,d:216,h:20,x:294,y:0,z:18});
+  // flaps with hinge tabs
+  flapR = mkdiv(tray, 'flap', 'width:0;height:0;transform:translate3d(300px,0,0)');
+  box(flapR, {cls:'flapb', w:60,d:170,h:14,x:34,y:0,z:0});
+  box(flapR, {cls:'hinge', w:12,d:46,h:12,x:-2,y:0,z:0});
+  flapL = mkdiv(tray, 'flap', 'width:0;height:0;transform:translate3d(-300px,0,0)');
+  box(flapL, {cls:'flapb', w:60,d:170,h:14,x:-34,y:0,z:0});
+  box(flapL, {cls:'hinge', w:12,d:46,h:12,x:2,y:0,z:0});
+})();
+(function(){ shadow.style.cssText = 'width:700px;height:320px;margin:-160px 0 0 -350px;transform:translate3d(0,0,-26px)'; })();
+
+var KF = [
+  {p:0,   rx:58, rz:-32, s:1.12, x:0,   y:.05, f:0},
+  {p:.12, rx:58, rz:-32, s:1.12, x:0,   y:.05, f:0},
+  {p:.21, rx:54, rz:-28, s:.72,  x:.25, y:0,   f:0},
+  {p:.34, rx:54, rz:-28, s:.72,  x:.25, y:0,   f:0},
+  {p:.42, rx:36, rz:-4,  s:.84, x:-.19,y:0,   f:0},
+  {p:.54, rx:36, rz:-4,  s:.84, x:-.19,y:0,   f:0},
+  {p:.6,  rx:46, rz:-24, s:.9, x:.2, y:0,   f:0},
+  {p:.68, rx:46, rz:-24, s:.9, x:.2, y:0,   f:0},
+  {p:.76, rx:56, rz:-36, s:.82,  x:-.19, y:-.02,f:74},
+  {p:.86, rx:56, rz:-36, s:.82,  x:-.19, y:-.02,f:74},
+  {p:.94, rx:62, rz:-30, s:.78,  x:.2,  y:-.04,f:0},
+  {p:1,   rx:62, rz:-30, s:.78,  x:.2,  y:-.04,f:0}
+];
+function pose(p){
+  var a = KF[0], b = KF[KF.length-1];
+  for (var i=0;i<KF.length-1;i++){ if (p >= KF[i].p && p <= KF[i+1].p){ a = KF[i]; b = KF[i+1]; break; } }
+  var t = b.p === a.p ? 0 : ease((p - a.p) / (b.p - a.p));
+  var o = {};
+  ['rx','rz','s','x','y','f'].forEach(function(k){ o[k] = a[k] + (b[k] - a[k]) * t; });
+  return o;
+}
+var COS = ['coProblem','coRecess','coCups','coFlaps','coFinal'].map(function(id){ var e = $(id); return {e:e, s:parseFloat(e.dataset.s), en:parseFloat(e.dataset.e)}; });
+var story = document.querySelector('.story'), pctEl = $('pct');
+var heroT = $('heroTitle'), heroS = $('heroSub'), cue = $('cue');
+var curP = -1, vw = innerWidth, vh = innerHeight;
+function trap(p, s, e, r){ return Math.min(clamp((p - s) / r, 0, 1), clamp((e - p) / r, 0, 1)); }
+function drawStory(){
+  var rect = story.getBoundingClientRect();
+  var total = story.offsetHeight - vh;
+  var p = clamp(-rect.top / total, 0, 1);
+  if (p === curP) return;
+  curP = p;
+  var mob = vw < 700;
+  var o = pose(p);
+  var base = Math.min(vw * (mob ? 0.9 : 0.6) / 720, vh * 0.7 / 500);
+  var sc = base * o.s;
+  var tx = mob ? 0 : o.x * vw;
+  var ty = o.y * vh + (mob ? -vh * 0.2 * ease(clamp((p - .08) / .12, 0, 1)) : 0);
+  scene.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotateX(' + o.rx.toFixed(2) + 'deg) rotateZ(' + o.rz.toFixed(2) + 'deg)';
+  flapR.style.transform = 'translate3d(300px,0,0) rotateY(' + (-o.f).toFixed(1) + 'deg)';
+  flapL.style.transform = 'translate3d(-300px,0,0) rotateY(' + o.f.toFixed(1) + 'deg)';
+  var hv = 1 - clamp((p - .05) / .08, 0, 1);
+  heroT.style.opacity = hv; heroS.style.opacity = hv; cue.style.opacity = hv;
+  heroT.style.transform = 'translateY(' + (-30 * (1 - hv)) + 'px)';
+  COS.forEach(function(c){
+    var v = trap(p, c.s, c.en, .035);
+    c.e.style.opacity = v;
+    var yoff = (1 - v) * 24;
+    c.e.style.transform = mob ? 'translateY(' + yoff.toFixed(1) + 'px)' : 'translateY(-50%) translateY(' + yoff.toFixed(1) + 'px)';
+  });
+  pctEl.textContent = Math.round(94 * ease(clamp((p - .17) / .1, 0, 1)));
+}
+var ticking = false;
+function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; drawStory(); navCheck(); }); } }
+addEventListener('scroll', onScroll, {passive:true});
+addEventListener('resize', function(){ vw = innerWidth; vh = innerHeight; curP = -1; drawStory(); });
+
+/* nav hide on scroll down */
+var nav = $('nav'), lastY = 0;
+function navCheck(){
+  var y = scrollY;
+  if (y > lastY + 6 && y > 120) nav.classList.add('hide');
+  else if (y < lastY - 6 || y < 60) nav.classList.remove('hide');
+  lastY = y;
+}
+
+/* ---------- generic reveal + count-up ---------- */
+function money(n, dec){ return n.toLocaleString('en-US', {style:'currency', currency:'USD', minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function countUp(el){
+  var to = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec || '0', 10), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+  function fmt(v){ return pre + (pre === '$' ? v.toFixed(dec) : v.toFixed(dec)) + suf; }
+  if (RM){ el.textContent = fmt(to); return; }
+  var t0 = null;
+  function step(ts){
+    if (t0 === null) t0 = ts;
+    var k = clamp((ts - t0) / 1300, 0, 1);
+    el.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step); else el.textContent = fmt(to);
+  }
+  requestAnimationFrame(step);
+}
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if (!e.isIntersecting) return;
+    var t = e.target;
+    t.classList.add('in');
+    t.querySelectorAll('[data-count]').forEach(countUp);
+    if (t.id === 'bars') growBars();
+    io.unobserve(t);
+  });
+}, {threshold:.18});
+document.querySelectorAll('.rv').forEach(function(e){ io.observe(e); });
+
+/* ---------- price comparison ---------- */
+var FEATS = ['Cup holder','Compact','Attaches to seat','Strong and durable','Sturdy','Info or display website','Adjustable height'];
+var BR = [
+  {n:'Car Tray V1', p:29.95, ours:true,  f:[1,1,1,1,1,1,1], note:'Our tray. Lowest price in the comparison.'},
+  {n:'STUPID',      p:34.95, f:[0,1,0,1,1,0,0], note:'Second best selling. Rated 4.5 stars.'},
+  {n:'Walmart',     p:67.46, f:[0,1,0,1,1,0,0], note:'Third best selling. Rated 5 stars.'},
+  {n:'JOWUA',       p:89.95, f:[0,0,0,1,1,1,0], note:'Best selling. Rated 4.5 stars.'}
+];
+var barsEl = $('bars'), detEl = $('detail');
+var sel = 0;
+BR.forEach(function(b, i){
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'brow' + (b.ours ? ' ours' : '');
+  btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  btn.innerHTML = '<span class="nm">' + b.n + '</span><span class="tr"><span class="fl" data-w="' + (b.p / 89.95 * 100).toFixed(2) + '"></span></span><span class="pr">$' + b.p.toFixed(2) + '</span>';
+  btn.addEventListener('click', function(){ select(i); });
+  btn.addEventListener('mouseenter', function(){ if (matchMedia('(hover:hover)').matches) select(i); });
+  barsEl.appendChild(btn);
+});
+function select(i){
+  sel = i;
+  Array.prototype.forEach.call(barsEl.children, function(c, j){ c.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  var b = BR[i], h = '<h4>' + b.n + ', $' + b.p.toFixed(2) + '</h4><p class="meta">' + b.note + '</p>';
+  if (!b.ours) h += '<p class="delta">$' + (b.p - 29.95).toFixed(2) + ' more than Car Tray V1</p>';
+  h += '<ul>' + FEATS.map(function(f, k){ return '<li><span>' + f + '</span><em class="' + (b.f[k] ? 'y' : 'n') + '">' + (b.f[k] ? 'Yes' : 'No') + '</em></li>'; }).join('') + '</ul>';
+  detEl.innerHTML = h;
+}
+select(0);
+function growBars(){ barsEl.querySelectorAll('.fl').forEach(function(f, i){ setTimeout(function(){ f.style.width = f.dataset.w + '%'; }, RM ? 0 : i * 140); }); }
+barsEl.id = 'bars';
+io.observe(barsEl);
+
+/* ---------- feature matrix ---------- */
+(function(){
+  var mx = $('mx');
+  var head = '<thead><tr><th scope="col">Feature</th>' + BR.map(function(b){ return '<th scope="col"' + (b.ours ? ' class="us"' : '') + '>' + b.n + '</th>'; }).join('') + '</tr></thead>';
+  var body = FEATS.map(function(f, k){
+    return '<tr><th scope="row">' + f + '</th>' + BR.map(function(b, j){
+      var cell = b.f[k]
+        ? '<span class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" style="transition-delay:' + (k * 0.09 + j * 0.12).toFixed(2) + 's" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only">Yes</span></span>'
+        : '<span class="no">No</span>';
+      return '<td' + (b.ours ? ' class="us"' : '') + '>' + cell + '</td>';
+    }).join('') + '</tr>';
+  }).join('');
+  mx.innerHTML = '<caption class="sr-only">Features of each tray, from the team\'s competitor table</caption>' + head + '<tbody>' + body + '</tbody>';
+})();
+
+/* ---------- prototype before and after ---------- */
+(function(){
+  var ba = $('ba'), r = $('baR');
+  r.addEventListener('input', function(){ ba.style.setProperty('--x', r.value + '%'); });
+})();
+
+/* ---------- projection ---------- */
+var YR = [
+  {y:'Year 1', r:21863.50, e:4015,  p:17848.50},
+  {y:'Year 2', r:43822.75, e:8052,  p:35770.75},
+  {y:'Year 3', r:109317.50,e:20075, p:89242.50}
+];
+var MAXR = 109317.5;
+var projEl = $('proj');
+YR.forEach(function(d){
+  function col(cls, v, lab){ return '<div class="col ' + cls + '"><small>' + lab + '<br>' + money(v, v % 1 ? 2 : 0) + '</small><i style="--h:' + Math.max(2, (v / MAXR * 78)).toFixed(1) + '%"></i></div>'; }
+  var w = document.createElement('div');
+  w.className = 'yr';
+  w.innerHTML = '<div class="cols">' + col('rv', d.r, 'Revenue') + col('ex', d.e, 'Expenses') + col('pf', d.p, 'Profit') + '</div><h5>' + d.y + '</h5>';
+  projEl.appendChild(w);
+  io.observe(w);
+});
+
+/* ---------- isometric engine (SVG) ---------- */
+var K = 1;
+function iso(x, y, z){ return [300 + (x - y) * 0.866 * K, 170 + ((x + y) * 0.5 - z) * K]; }
+function pts(l){ return l.map(function(p){ var q = iso(p[0], p[1], p[2]); return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+function el(tag, at, parent){ var e = document.createElementNS(NS, tag); Object.keys(at).forEach(function(k){ e.setAttribute(k, at[k]); }); if (parent) parent.appendChild(e); return e; }
+var GREY = {top:'#c9ced7', right:'#7c828e', front:'#5f6571'};
+var FLAPC = {top:'#aab0bc', right:'#6a707c', front:'#535966'};
+var ORG = {top:'#ff9a4d', right:'#c9590c', front:'#a84a08'};
+function dBox(parent, b, c, off, stroke){
+  off = off || [0,0,0];
+  var x0=b.x0+off[0], x1=b.x1+off[0], y0=b.y0+off[1], y1=b.y1+off[1], z0=b.z0+off[2], z1=b.z1+off[2];
+  var st = {stroke:stroke || '#0a0b0e', 'stroke-width':'.8', 'stroke-linejoin':'round'};
+  function P(list, fill){ var a = {points: pts(list), fill: fill}; Object.keys(st).forEach(function(k){ a[k] = st[k]; }); el('polygon', a, parent); }
+  P([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]], c.right);
+  P([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], c.front);
+  P([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], c.top);
+}
+function cpts(cx, cy, r, z){ var o = []; for (var i=0;i<40;i++){ var a = i/40*Math.PI*2; o.push([cx + r*Math.cos(a), cy + r*Math.sin(a), z]); } return o; }
+function dRing(parent, cx, cy, r, z, fill, stroke){ el('polygon', {points: pts(cpts(cx,cy,r,z)), fill: fill, stroke: stroke, 'stroke-width':'.8'}, parent); }
+function dBase(parent, off, stroke){
+  off = off || [0,0,0];
+  dBox(parent, {x0:0,x1:300,y0:0,y1:120,z0:0,z1:8}, GREY, off, stroke);
+  dRing(parent, 150+off[0], 60+off[1], 42, 8+off[2], '#14161a', '#e8eaee');
+  [66,234].forEach(function(cx){
+    dRing(parent, cx+off[0], 60+off[1], 34, 8+off[2], '#e8eaee', '#0a0b0e');
+    dRing(parent, cx+off[0], 60+off[1], 28, 8+off[2], '#14161a', '#e8eaee');
+  });
+  dBox(parent, {x0:0,x1:300,y0:0,y1:6,z0:8,z1:20}, GREY, off, stroke);
+  dBox(parent, {x0:0,x1:6,y0:6,y1:114,z0:8,z1:20}, GREY, off, stroke);
+  dBox(parent, {x0:294,x1:300,y0:6,y1:114,z0:8,z1:20}, GREY, off, stroke);
+  dBox(parent, {x0:0,x1:300,y0:114,y1:120,z0:8,z1:20}, GREY, off, stroke);
+  [[20,120,12,15],[180,280,12,15],[20,120,105,108],[180,280,105,108]].forEach(function(s){
+    el('polygon', {points: pts([[s[0]+off[0],s[2]+off[1],8+off[2]],[s[1]+off[0],s[2]+off[1],8+off[2]],[s[1]+off[0],s[3]+off[1],8+off[2]],[s[0]+off[0],s[3]+off[1],8+off[2]]]), fill:'#14161a'}, parent);
+  });
+}
+function dFlap(parent, side, off, stroke){ dBox(parent, side === 'L' ? {x0:-22,x1:-4,y0:20,y1:100,z0:8,z1:18} : {x0:304,x1:322,y0:20,y1:100,z0:8,z1:18}, FLAPC, off, stroke); }
+function dHinge(parent, side, off, stroke){ dBox(parent, side === 'L' ? {x0:-4,x1:0,y0:52,y1:68,z0:8,z1:12} : {x0:300,x1:304,y0:52,y1:68,z0:8,z1:12}, ORG, off, stroke); }
+
+var isoG = $('isoG');
+(function(){
+  dFlap(isoG,'L'); dHinge(isoG,'L'); dBase(isoG); dHinge(isoG,'R'); dFlap(isoG,'R');
+})();
+
+/* ---------- exploded loop ---------- */
+var exP = $('exParts'), exLead = $('exLead'), exLab = $('exLab');
+var EXP = {base:[0,0,0], fl:[-70,0,52], fr:[70,0,52], hl:[-36,0,36], hr:[36,0,36]};
+var LAB = {
+  base:{t:'1  Base tray',        at:[150,120,20], pos:[18,58],   s:'L'},
+  fl:  {t:'2  End flap, left',   at:[-13,60,18],  pos:[18,168],  s:'L'},
+  hl:  {t:'4  Hinge tab, left',  at:[-2,60,12],   pos:[18,386],  s:'L'},
+  fr:  {t:'3  End flap, right',  at:[313,60,18],  pos:[398,58],  s:'R'},
+  hr:  {t:'5  Hinge tab, right', at:[302,60,12],  pos:[398,396], s:'R'}
+};
+function exRender(t){
+  exP.innerHTML = ''; exLead.innerHTML = ''; exLab.innerHTML = '';
+  function o(k){ return [EXP[k][0]*t, EXP[k][1]*t, EXP[k][2]*t]; }
+  dFlap(exP,'L',o('fl'),'#08090b'); dHinge(exP,'L',o('hl'),'#08090b'); dBase(exP,o('base'),'#08090b'); dHinge(exP,'R',o('hr'),'#08090b'); dFlap(exP,'R',o('fr'),'#08090b');
+  var a = clamp((t - .45) / .4, 0, 1);
+  Object.keys(LAB).forEach(function(k){
+    var L = LAB[k], q = o(k), p = iso(L.at[0]+q[0], L.at[1]+q[1], L.at[2]+q[2]);
+    var lx = L.s === 'L' ? L.pos[0] + 132 : L.pos[0] - 6;
+    el('line', {x1:lx, y1:L.pos[1]-5, x2:p[0], y2:p[1], stroke:'#ff7a1a', 'stroke-width':'1', opacity:a.toFixed(2)}, exLead);
+    el('circle', {cx:p[0], cy:p[1], r:3, fill:'#ff7a1a', opacity:a.toFixed(2)}, exLead);
+    var tx = el('text', {x:L.pos[0], y:L.pos[1], fill:'#f3f3f1', 'font-size':'16', 'font-family':'Helvetica,Arial,sans-serif', 'font-weight':'700', opacity:a.toFixed(2)}, exLab);
+    tx.textContent = L.t;
+  });
+}
+var exPlaying = !RM, exT0 = performance.now(), exOff = 0, exVis = false, exSvg = $('exSvg'), ctl = $('exCtl'), ctlT = $('exCtlT');
+function cyc(ms){
+  var s = (ms / 1000) % 6.4;
+  if (s < 1.5) return ease(s / 1.5);
+  if (s < 3.7) return 1;
+  if (s < 5.2) return 1 - ease((s - 3.7) / 1.5);
+  return 0;
+}
+var exLast = -1;
+function exLoop(now){
+  if (exVis && exPlaying){
+    var t = cyc(now - exT0 + exOff);
+    if (Math.abs(t - exLast) > 0.0005){ exLast = t; exRender(t); }
+  }
+  requestAnimationFrame(exLoop);
+}
+function setCtl(){
+  ctl.setAttribute('aria-pressed', exPlaying ? 'false' : 'true');
+  ctlT.textContent = exPlaying ? 'Pause' : 'Play';
+}
+ctl.addEventListener('click', function(){
+  var now = performance.now();
+  if (exPlaying){ exOff = now - exT0 + exOff; exPlaying = false; }
+  else { exT0 = now; exPlaying = true; }
+  setCtl();
+});
+new IntersectionObserver(function(es){ exVis = es[0].isIntersecting; }, {threshold:.05}).observe(exSvg);
+if (RM){ exRender(1); setCtl(); } else { exRender(0); setCtl(); }
+requestAnimationFrame(exLoop);
+
+/* ---------- CAD draw-on ---------- */
+var cadSec = $('cad');
+document.querySelectorAll('.cad-svg rect, .cad-svg circle, .cad-svg line').forEach(function(s){
+  if (s.classList.contains('cad-center')) return;
+  s.setAttribute('pathLength', '1');
+  s.classList.add('draw');
+});
+new IntersectionObserver(function(es, ob){ es.forEach(function(e){ if (e.isIntersecting){ cadSec.classList.add('go'); ob.disconnect(); } }); }, {threshold:.15}).observe($('sheets'));
+
+drawStory(); navCheck();
+})();
+</script>
+</body>
+</html>
